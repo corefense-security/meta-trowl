@@ -1,0 +1,75 @@
+# Enables the Trowl scan for a Yocto build. Run it before bitbake.
+# For kas, set kas_file and add the generated file to your kas build.
+
+name: Trowl scan for Yocto builds
+description: Turn on meta-trowl's post-build Trowl scan in a Yocto build's local.conf or kas chain
+
+inputs:
+  build_dir:
+    description: >-
+      Yocto build directory (TOPDIR). Not used with kas_file.
+    required: false
+    default: build
+  kas_file:
+    description: >-
+      Write the settings to this kas file instead of local.conf. Keep it next to your kas files.
+    required: false
+    default: ""
+  layer_dir:
+    description: >-
+      Path to meta-trowl for bblayers.conf. Defaults to the action's own checkout.
+    required: false
+    default: ""
+  scan:
+    description: >-
+      TROWL_SCAN: "0" turns the scan off. Default "1".
+    required: false
+    default: ""
+  always:
+    description: >-
+      TROWL_ALWAYS: "1" rescans on every build. Default "0".
+    required: false
+    default: ""
+  kernel_tree:
+    description: >-
+      TROWL_KERNEL_TREE: kernel source, for kernels restored from sstate.
+    required: false
+    default: ""
+  kernel_config:
+    description: >-
+      TROWL_KERNEL_CONFIG: kernel .config, for kernels restored from sstate.
+    required: false
+    default: ""
+  llm:
+    description: >-
+      TROWL_LLM: "1" adds a local AI summary to the report. Default "0".
+    required: false
+    default: ""
+  report_dir:
+    description: >-
+      TROWL_REPORT_DIR: where reports go. Default ${TOPDIR}/trowl.
+    required: false
+    default: ""
+
+outputs:
+  conf_file:
+    description: The file the settings were written to, local.conf or kas_file.
+    value: ${{ steps.configure.outputs.conf_file }}
+
+runs:
+  using: composite
+  steps:
+    - id: configure
+      shell: bash
+      env:
+        TROWL_GHA_BUILD_DIR: ${{ inputs.build_dir }}
+        TROWL_GHA_KAS_FILE: ${{ inputs.kas_file }}
+        TROWL_GHA_LAYER_DIR: ${{ inputs.layer_dir }}
+        TROWL_GHA_SCAN: ${{ inputs.scan }}
+        TROWL_GHA_ALWAYS: ${{ inputs.always }}
+        TROWL_GHA_KERNEL_TREE: ${{ inputs.kernel_tree }}
+        TROWL_GHA_KERNEL_CONFIG: ${{ inputs.kernel_config }}
+        TROWL_GHA_LLM: ${{ inputs.llm }}
+        TROWL_GHA_REPORT_DIR: ${{ inputs.report_dir }}
+      # script lives at the repo root
+      run: '"$GITHUB_ACTION_PATH/../../scripts/gha-configure.sh"'

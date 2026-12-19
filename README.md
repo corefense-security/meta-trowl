@@ -67,3 +67,17 @@ and fetches the model weights into `DL_DIR` (checked against their **SHA-256**).
 
 `llama-server` selects a CPU backend at runtime. Building all CPU variants allows
 native builds to be shared through sstate across CPUs.
+
+## GitHub Actions
+
+Turn on the scan in CI with the [action](actions/meta-trowl/action.yml). Its inputs map to the settings above.
+
+```yaml
+- uses: corefense-security/meta-trowl/actions/meta-trowl@<tag>
+  with:
+    build_dir: build
+    always: "1"
+- run: source poky/oe-init-build-env build && bitbake core-image-minimal
+```
+
+For kas, keep meta-trowl in your chain and pass `kas_file` instead. Append the file it writes to `kas build`.
