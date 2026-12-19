@@ -1,0 +1,125 @@
+# Trowl scan for Yocto builds
+#
+# A composite action that turns on meta-trowl's trowl class for a Yocto build. It only writes
+# configuration; your own steps then run bitbake, and the class scans each image when the build
+# succeeds. So it works with any Yocto setup: poky, bitbake-setup, kas or a distro's own scripts.
+#
+# The settings go to one of two places:
+#   - conf/local.conf of build_dir (the default), for builds that set up their build dir once
+#     and then run bitbake. The action also adds meta-trowl to conf/bblayers.conf unless a
+#     layer with the trowl collection is already there.
+#   - a kas fragment at kas_file, for kas builds. kas rewrites local.conf on every run, so an
+#     edit to it would be lost. Append the fragment to your kas chain, after the file that adds
+#     meta-trowl: kas build base.yml:machine.yml:<kas_file>. The fragment doesn't add the layer.
+#
+# An input left empty writes nothing, so the class default applies, or whatever your own
+# configuration already sets. Each input's description gives the class default.
+#
+# Plain bitbake:
+#   - run: git clone -b scarthgap https://git.yoctoproject.org/poky && poky/oe-init-build-env build
+#   - uses: corefense-security/meta-trowl@<commit>
+#     with:
+#       build_dir: build
+#       always: "1"
+#   - run: source poky/oe-init-build-env build && bitbake core-image-minimal
+#
+# kas, with meta-trowl already in the chain (as in AGL's kas/feature/trowl.yml):
+#   - uses: corefense-security/meta-trowl@<commit>
+#     with:
+#       kas_file: build/trowl-settings.yml
+#       always: "1"
+#   - run: kas build kas/base.yml:kas/feature/trowl.yml:build/trowl-settings.yml
+#
+# Reports go to TROWL_REPORT_DIR, one directory per image: index.html, report.json,
+# openvex.json and scan.log. A failed scan only warns; it never fails the build.
+
+name: Trowl scan for Yocto builds
+description: Turn on meta-trowl's post-build Trowl scan in a Yocto build's local.conf or kas chain
+author: Corefense
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  build_dir:
+    description: >-
+      The Yocto build directory (TOPDIR), relative to the workspace or absolute. The action edits
+      its conf/local.conf and conf/bblayers.conf. Not used with kas_file. Default: build.
+    required: false
+    default: build
+  kas_file:
+    description: >-
+      Write the settings to this kas fragment instead of editing local.conf. Put it inside the
+      checkout that holds your other kas files, since kas wants a chain's files in one repo.
+      Default: empty, so local.conf is edited.
+    required: false
+    default: ""
+  layer_dir:
+    description: >-
+      The meta-trowl checkout to add to bblayers.conf, as the build sees it. With a container
+      build, give a path that is mounted into the container. Not used with kas_file.
+      Default: empty, which means this action's own checkout.
+    required: false
+    default: ""
+  scan:
+    description: >-
+      TROWL_SCAN. "1" scans each image after a successful build. "0" turns the scan and its
+      build dependencies off. Default when empty: "1".
+    required: false
+    default: ""
+  always:
+    description: >-
+      TROWL_ALWAYS. "1" scans every build. "0" skips an image that is older than its report.
+      Default when empty: "0".
+    required: false
+    default: ""
+  kernel_tree:
+    description: >-
+      TROWL_KERNEL_TREE. A kernel source tree for the kernel CVE check, for builds that restore
+      the kernel from sstate. It must match the image's kernel. Relative paths are from TOPDIR.
+      Default when empty: the work-shared kernel source, when the kernel was built in this TMPDIR.
+    required: false
+    default: ""
+  kernel_config:
+    description: >-
+      TROWL_KERNEL_CONFIG. The kernel .config to scan with. Relative paths are from TOPDIR.
+      Default when empty: the .config in the kernel build dir, when the kernel was built in
+      this TMPDIR, else one the image carries.
+    required: false
+    default: ""
+  llm:
+    description: >-
+      TROWL_LLM. "1" builds llama-server, fetches a 2.7 GB model and writes the report's AI
+      summary. Default when empty: "0".
+    required: false
+    default: ""
+  report_dir:
+    description: >-
+      TROWL_REPORT_DIR. Where reports go, one directory per image. Relative paths are from
+      TOPDIR. BitBake variables such as ${DEPLOY_DIR_IMAGE} work.
+      Default when empty: ${TOPDIR}/trowl.
+    required: false
+    default: ""
+
+outputs:
+  conf_file:
+    description: The file the settings were written to, local.conf or kas_file.
+    value: ${{ steps.configure.outputs.conf_file }}
+
+runs:
+  using: composite
+  steps:
+    - id: configure
+      shell: bash
+      # Inputs reach the script as environment variables, never pasted into the script text.
+      env:
+        TROWL_GHA_BUILD_DIR: ${{ inputs.build_dir }}
+        TROWL_GHA_KAS_FILE: ${{ inputs.kas_file }}
+        TROWL_GHA_LAYER_DIR: ${{ inputs.layer_dir || github.action_path }}
+        TROWL_GHA_SCAN: ${{ inputs.scan }}
+        TROWL_GHA_ALWAYS: ${{ inputs.always }}
+        TROWL_GHA_KERNEL_TREE: ${{ inputs.kernel_tree }}
+        TROWL_GHA_KERNEL_CONFIG: ${{ inputs.kernel_config }}
+        TROWL_GHA_LLM: ${{ inputs.llm }}
+        TROWL_GHA_REPORT_DIR: ${{ inputs.report_dir }}
+      run: '"$GITHUB_ACTION_PATH/scripts/gha-configure.sh"'
