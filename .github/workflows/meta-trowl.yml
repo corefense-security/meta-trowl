@@ -14,19 +14,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Yocto host packages + python3-websockets for the sstate mirror
           - release: scarthgap
             runner: ubuntu-24.04
             llm: "0"
-            # The Yocto docs' Ubuntu host packages, plus python3-websockets for the sstate mirror.
             packages: >-
               build-essential chrpath cpio debianutils diffstat file gawk gcc git iputils-ping libacl1
               lz4 locales python3 python3-git python3-jinja2 python3-pexpect python3-pip
               python3-subunit socat texinfo unzip wget xz-utils zstd python3-websockets
-          # The summary needs llama-server and a 2.7 GB model, so only one release tests it.
+          # test the LLM summary on one release only, the model is 2.7 GB
           - release: wrynose
             runner: ubuntu-24.04
             llm: "1"
-            # The Yocto docs' Ubuntu host packages, plus python3-websockets for the sstate mirror.
             packages: >-
               build-essential chrpath cpio debianutils diffstat file gawk gcc git iputils-ping libacl1
               libcrypt-dev locales python3 python3-git python3-jinja2 python3-pexpect python3-pip
@@ -44,10 +43,9 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           echo "Installing Yocto host tools"
           sudo apt-get update -qq
-          # jq reads the report.
           sudo apt-get install -y -qq ${{ matrix.packages }} jq
           sudo locale-gen en_US.UTF-8
-          # Ubuntu 24.04 blocks the user namespaces BitBake needs.
+          # bitbake needs user namespaces, 24.04 blocks them by default
           if [ -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
@@ -69,7 +67,7 @@ jobs:
           path: ${{ env.DOWNLOADS }}/*.gguf*
           key: model-${{ hashFiles('conf/layer.conf') }}
 
-      # Each release is set up the way its Yocto Quick Build guide says.
+      # setup per the Yocto Quick Build guide for each release
       - name: Set up Poky (scarthgap)
         if: matrix.release == 'scarthgap'
         shell: bash
@@ -96,7 +94,7 @@ jobs:
           echo "source $BUILDS/poky-wrynose/build/init-build-env" > "$BUILDS/env"
           echo "TOPDIR=$BUILDS/poky-wrynose/build" >> "$GITHUB_ENV"
       
-      # The action from this checkout, so each run tests the commit it runs on.
+      # use the local copy so we test this commit
       - uses: ./actions/meta-trowl
         with:
           build_dir: ${{ env.TOPDIR }}
