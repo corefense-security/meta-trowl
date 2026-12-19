@@ -73,7 +73,7 @@ native builds to be shared through sstate across CPUs.
 Turn on the scan in CI with the [action](actions/meta-trowl/action.yml). Its inputs map to the settings above.
 
 ```yaml
-- uses: corefense-security/meta-trowl/actions/meta-trowl@v0.1.0-preview.5
+- uses: corefense-security/meta-trowl/actions/meta-trowl@<tag>
   with:
     build_dir: build
     always: "1"
