@@ -94,7 +94,7 @@ jobs:
             init --non-interactive --no-init-vscode poky-wrynose poky-with-sstate distro/poky machine/qemux86-64
           echo "source $BUILDS/poky-wrynose/build/init-build-env" > "$BUILDS/env"
       
-      - uses: corefense-security/meta-trowl/actions/meta-trowl@bee4292
+      - uses: corefense-security/meta-trowl/actions/meta-trowl@2480c6e217c65c9adfb862af9d420a4cb8788e26
         with:
           build_dir: ${{ env.BUILDS }}
           always: "1"
