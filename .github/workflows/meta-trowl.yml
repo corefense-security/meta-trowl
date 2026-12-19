@@ -93,18 +93,20 @@ jobs:
           /tmp/bitbake-setup/bin/bitbake-setup --setting default top-dir-prefix /home/runner \
             init --non-interactive --no-init-vscode poky-wrynose poky-with-sstate distro/poky machine/qemux86-64
           echo "source $BUILDS/poky-wrynose/build/init-build-env" > "$BUILDS/env"
+      
+      - uses: corefense-security/meta-trowl/actions/meta-trowl@bee4292
+        with:
+          build_dir: ${{ env.BUILDS }}
+          always: "1"
+          kernel_tree: "${{ env.BUILDS }}/tmp/work-shared/qemux86-64/kernel-source"
+          kernel_config: "${{ env.BUILDS }}/tmp/work-shared/qemux86-64/kernel-config"
+          llm: "${{ matrix.llm }}"
 
-      - name: Add meta-trowl
+      - name: Inherit rm_work
         shell: bash
         run: |
           source "$BUILDS/env" > /dev/null
-          bitbake-layers add-layer "$GITHUB_WORKSPACE"
-          cat >> conf/local.conf <<EOF
-          INHERIT += "trowl"
-          TROWL_LLM = "${{ matrix.llm }}"
-          # The runner has little disk.
-          INHERIT += "rm_work"
-          EOF
+          grep -q rm_work conf/local.conf || echo 'INHERIT += "rm_work"' >> conf/local.conf
           bitbake-layers show-layers
 
       - name: Build core-image-minimal and scan it
