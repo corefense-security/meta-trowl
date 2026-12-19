@@ -107,11 +107,12 @@ runs:
       env:
         TROWL_GHA_BUILD_DIR: ${{ inputs.build_dir }}
         TROWL_GHA_KAS_FILE: ${{ inputs.kas_file }}
-        TROWL_GHA_LAYER_DIR: ${{ inputs.layer_dir || github.action_path }}
+        TROWL_GHA_LAYER_DIR: ${{ inputs.layer_dir }}
         TROWL_GHA_SCAN: ${{ inputs.scan }}
         TROWL_GHA_ALWAYS: ${{ inputs.always }}
         TROWL_GHA_KERNEL_TREE: ${{ inputs.kernel_tree }}
         TROWL_GHA_KERNEL_CONFIG: ${{ inputs.kernel_config }}
         TROWL_GHA_LLM: ${{ inputs.llm }}
         TROWL_GHA_REPORT_DIR: ${{ inputs.report_dir }}
-      run: '"$GITHUB_ACTION_PATH/scripts/gha-configure.sh"'
+      # The action sits in actions/meta-trowl, two levels below the layer root.
+      run: '"$GITHUB_ACTION_PATH/../../scripts/gha-configure.sh"'

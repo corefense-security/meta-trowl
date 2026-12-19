@@ -91,7 +91,8 @@ remove_block "$conf/bblayers.conf"
 if has_trowl_layer "$conf/bblayers.conf"; then
   echo "meta-trowl: the layer is already in $conf/bblayers.conf"
 else
-  layer="$(realpath "${TROWL_GHA_LAYER_DIR:?layer_dir is empty}")"
+  # Default to the meta-trowl checkout this script is in.
+  layer="$(realpath "${TROWL_GHA_LAYER_DIR:-$(dirname "$0")/..}")"
   [ -f "$layer/conf/layer.conf" ] || die "layer_dir $layer isn't a layer"
   printf '%s\nBBLAYERS += "%s"\n%s\n' "$begin" "$layer" "$end" >> "$conf/bblayers.conf"
   echo "meta-trowl: added $layer to $conf/bblayers.conf"
