@@ -17,14 +17,14 @@
 #
 # Plain bitbake:
 #   - run: git clone -b scarthgap https://git.yoctoproject.org/poky && poky/oe-init-build-env build
-#   - uses: corefense-security/meta-trowl/actions/meta-trowl@<commit>
+#   - uses: corefense-security/meta-trowl/actions/meta-trowl@v0.1.0-preview.5
 #     with:
 #       build_dir: build
 #       always: "1"
 #   - run: source poky/oe-init-build-env build && bitbake core-image-minimal
 #
 # kas, with meta-trowl already in the chain (as in AGL's kas/feature/trowl.yml):
-#   - uses: corefense-security/meta-trowl/actions/meta-trowl@<commit>
+#   - uses: corefense-security/meta-trowl/actions/meta-trowl@v0.1.0-preview.5
 #     with:
 #       kas_file: build/trowl-settings.yml
 #       always: "1"

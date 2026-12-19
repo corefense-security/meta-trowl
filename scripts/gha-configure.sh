@@ -67,7 +67,6 @@ out="${GITHUB_OUTPUT:-/dev/null}"
 
 if [ -n "${TROWL_GHA_KAS_FILE:-}" ]; then
   # kas sorts local_conf_header entries by key, so "trowl-gha" lands after a "trowl" entry
-  # (AGL's) and wins over it.
   mkdir -p "$(dirname "$TROWL_GHA_KAS_FILE")"
   {
     echo "# Written by the meta-trowl GitHub action. Append it to the kas chain after meta-trowl."
