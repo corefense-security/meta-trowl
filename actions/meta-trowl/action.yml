@@ -3,10 +3,6 @@
 
 name: Trowl scan for Yocto builds
 description: Turn on meta-trowl's post-build Trowl scan in a Yocto build's local.conf or kas chain
-author: Corefense
-branding:
-  icon: shield
-  color: green
 
 inputs:
   build_dir:
