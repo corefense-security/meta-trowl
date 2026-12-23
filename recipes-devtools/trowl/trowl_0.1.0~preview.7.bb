@@ -13,9 +13,9 @@ B = "${WORKDIR}/build"
 
 # A Trowl release. SRCREV is the commit of TROWL_TAG. files/package-lock.json and TROWL_GOMODS
 # come from the same commit, so a bump updates the recipe name, TROWL_TAG, SRCREV and both.
-TROWL_TAG = "v0.1.0-preview.5"
+TROWL_TAG = "v0.1.0-preview.7"
 SRC_URI = "git://github.com/corefense-security/trowl.git;protocol=https;branch=main;destsuffix=trowl"
-SRCREV = "eec89e395b5c074969ac6976cb7bc867046884dc"
+SRCREV = "ad129285b323b565b72ff04bc6a7e1f0861d9205"
 TROWL_VERSION = "${@d.getVar('TROWL_TAG')[1:]}"
 
 # Trowl needs Go 1.26 and Scarthgap ships 1.22, while neither release ships Node.
@@ -35,12 +35,15 @@ SRC_URI[node-x64.sha256sum] = "22982235e1b71fa8850f82edd09cdae7e3f32df1764a9ec29
 SRC_URI[node-arm64.sha256sum] = "8cfd5a8b9afae5a2e0bd86b0148ca31d2589c0ea669c2d0b11c132e35d90ed68"
 
 # The Go modules in go.sum as module@version:zip-sha256:mod-sha256. Only the go.mod of
-# check.v1 is needed. Scarthgap has no gomod fetcher so the proxy files are fetched as is.
+# x/sys, x/term and check.v1 is needed. Scarthgap has no gomod fetcher so the proxy files are fetched as is.
 TROWL_GOPROXY ?= "https://proxy.golang.org"
 TROWL_GOMODS = " \
     github.com/corefense-security/kcond@v0.0.0-20261111140041-3186c6389424:9b9bc42e66379085b9f40bb399d739a4ce00fc82f3949a3b760286f8db34d002:60b88684c252db2f79fe740e783d59e04e446f551fd5036547638ee1c48de27b \
     github.com/ulikunitz/xz@v0.5.12:0cba3268140e7c112c329b19ce3d4c8d4768a784fe0c80112bfa7bf43ace1a4a:393876046d63d90f35f21c1bb4651b0985e76d8f14a48a7279ff947b96956e7b \
+    golang.org/x/crypto@v0.62.0:0dc2d6be83f19bd73f4a9e241b61eefcb4d5064dcfe3553ebf336af17a34d1c3:2b4aa4fccd7882b4fb3e7793a599fef246915111f390a6daf4f439ce30b62d4a \
     gopkg.in/yaml.v3@v3.0.1:aab8fbc4e6300ea08e6afe1caea18a21c90c79f489f52c53e2f20431f1a9a015:21579860a20306fcf43b1bd234d1fba319499c77611b71c05f9bf3ba90dab939 \
+    golang.org/x/sys@v0.51.0::9522f4c9806d1c26586ea80fa56292929bd295865e71981927f52996c6b1c831 \
+    golang.org/x/term@v0.49.0::d3f8616d65b0e95d79466ce8d0ac355c9a5bb69cc60dd55aa68bd905cd4ee2d7 \
     gopkg.in/check.v1@v0.0.0-20161208181325-20d25e280405::5c306e0d633cd66a11b40e2e5fbbc6da42110db7d72ea3c1524ceb45ee40c33f \
 "
 
